@@ -24,7 +24,7 @@ sqldelight = "2.4.1"
 ktor = "3.6.1"
 coroutines = "1.11.0"
 serialization = "1.13.0"
-hilt = "2.60.1"
+hilt = "2.61"
 # Build-only: Dagger/Hilt 2.60 generated code references
 # @com.google.errorprone.annotations.CanIgnoreReturnValue but does not bring the
 # artifact transitively; added as compileOnly to satisfy the generated-Java compile.
