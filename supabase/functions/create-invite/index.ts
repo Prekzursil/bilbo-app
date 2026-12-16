@@ -32,7 +32,12 @@ function generateInviteCode(): string {
     .join('');
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+/**
+ * The request handler, exported so `deno test` can drive the real HTTP
+ * boundary without starting a server; deployment still runs it as the
+ * main module via the `import.meta.main` guard at the bottom.
+ */
+export async function handler(req: Request): Promise<Response> {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -122,4 +127,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     status: 201,
     headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
   });
-});
+}
+
+if (import.meta.main) {
+  Deno.serve(handler);
+}

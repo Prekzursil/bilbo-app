@@ -45,7 +45,6 @@ jobs:
 
       - name: Run Edge Function tests
         run: deno test --allow-net --allow-env supabase/functions/
-        continue-on-error: true
 
   deploy-edge-functions:
     name: Deploy Edge Functions
