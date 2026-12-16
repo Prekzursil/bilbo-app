@@ -27,7 +27,12 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-Deno.serve(async (req: Request): Promise<Response> => {
+/**
+ * The request handler, exported so `deno test` can drive the real HTTP
+ * boundary without starting a server; deployment still runs it as the
+ * main module via the `import.meta.main` guard at the bottom.
+ */
+export async function handler(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -50,9 +55,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // Parse and validate request body
   let body: { code?: string };
   try {
-    body = await req.json();
+    body = await req.json() as typeof body;
   } catch {
     return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
+      status: 400,
+      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+    });
+  }
+
+  // `null` / arrays / scalars parse as JSON but must not reach the
+  // destructuring below (that would throw and 500).
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return new Response(JSON.stringify({ error: 'Request body must be a JSON object' }), {
       status: 400,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
     });
@@ -197,4 +211,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
     },
   );
-});
+}
+
+if (import.meta.main) {
+  Deno.serve(handler);
+}
